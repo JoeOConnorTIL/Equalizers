@@ -26,7 +26,7 @@ s2 as (
         fixture_id,
         team_id,
         updated_timestamp,
-        id,
+        id AS player_id,
         name,
         photo,
         statistics
