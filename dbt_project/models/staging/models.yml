@@ -1,0 +1,617 @@
+version: 2
+
+models:
+  - name: stg_first_level_unnest__fixtures
+    description: ""
+    columns:
+      - name: id
+        data_type: bigint
+        description: ""
+
+      - name: referee
+        data_type: varchar
+        description: ""
+
+      - name: timezone
+        data_type: varchar
+        description: ""
+
+      - name: date
+        data_type: timestamp
+        description: ""
+
+      - name: timestamp
+        data_type: bigint
+        description: ""
+
+      - name: first
+        data_type: bigint
+        description: ""
+
+      - name: second
+        data_type: bigint
+        description: ""
+
+      - name: id_1
+        data_type: bigint
+        description: ""
+
+      - name: name
+        data_type: varchar
+        description: ""
+
+      - name: city
+        data_type: varchar
+        description: ""
+
+      - name: long
+        data_type: varchar
+        description: ""
+
+      - name: short
+        data_type: varchar
+        description: ""
+
+      - name: elapsed
+        data_type: bigint
+        description: ""
+
+      - name: extra
+        data_type: json
+        description: ""
+
+      - name: id_2
+        data_type: bigint
+        description: ""
+
+      - name: name_1
+        data_type: varchar
+        description: ""
+
+      - name: country
+        data_type: varchar
+        description: ""
+
+      - name: logo
+        data_type: varchar
+        description: ""
+
+      - name: flag
+        data_type: varchar
+        description: ""
+
+      - name: season
+        data_type: bigint
+        description: ""
+
+      - name: round
+        data_type: varchar
+        description: ""
+
+      - name: standings
+        data_type: boolean
+        description: ""
+
+      - name: id_3
+        data_type: bigint
+        description: ""
+
+      - name: name_2
+        data_type: varchar
+        description: ""
+
+      - name: logo_1
+        data_type: varchar
+        description: ""
+
+      - name: winner
+        data_type: boolean
+        description: ""
+
+      - name: id_4
+        data_type: bigint
+        description: ""
+
+      - name: name_3
+        data_type: varchar
+        description: ""
+
+      - name: logo_2
+        data_type: varchar
+        description: ""
+
+      - name: winner_1
+        data_type: boolean
+        description: ""
+
+      - name: home
+        data_type: bigint
+        description: ""
+
+      - name: away
+        data_type: bigint
+        description: ""
+
+      - name: home_1
+        data_type: bigint
+        description: ""
+
+      - name: away_1
+        data_type: bigint
+        description: ""
+
+      - name: home_2
+        data_type: bigint
+        description: ""
+
+      - name: away_2
+        data_type: bigint
+        description: ""
+
+      - name: home_3
+        data_type: json
+        description: ""
+
+      - name: away_3
+        data_type: json
+        description: ""
+
+      - name: home_4
+        data_type: json
+        description: ""
+
+      - name: away_4
+        data_type: json
+        description: ""
+
+      - name: events
+        data_type: struct("time" struct(elapsed bigint, extra bigint), team struct(id bigint, "name" varchar, logo varchar), player struct(id bigint, "name" varchar), assist struct(id bigint, "name" varchar), "type" varchar, detail varchar, "comments" varchar)[]
+        description: ""
+
+      - name: events."time"
+        data_type: struct(elapsed bigint, extra bigint)
+        description: ""
+
+      - name: events."time".elapsed
+        data_type: bigint
+        description: ""
+
+      - name: events."time".extra
+        data_type: bigint
+        description: ""
+
+      - name: events.team
+        data_type: struct(id bigint, "name" varchar, logo varchar)
+        description: ""
+
+      - name: events.team.id
+        data_type: bigint
+        description: ""
+
+      - name: events.team."name"
+        data_type: varchar
+        description: ""
+
+      - name: events.team.logo
+        data_type: varchar
+        description: ""
+
+      - name: events.player
+        data_type: struct(id bigint, "name" varchar)
+        description: ""
+
+      - name: events.player.id
+        data_type: bigint
+        description: ""
+
+      - name: events.player."name"
+        data_type: varchar
+        description: ""
+
+      - name: events.assist
+        data_type: struct(id bigint, "name" varchar)
+        description: ""
+
+      - name: events.assist.id
+        data_type: bigint
+        description: ""
+
+      - name: events.assist."name"
+        data_type: varchar
+        description: ""
+
+      - name: events."type"
+        data_type: varchar
+        description: ""
+
+      - name: events.detail
+        data_type: varchar
+        description: ""
+
+      - name: events."comments"
+        data_type: varchar
+        description: ""
+
+      - name: lineups
+        data_type: struct(team struct(id bigint, "name" varchar, logo varchar, colors struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar))), coach struct(id bigint, "name" varchar, photo varchar), formation varchar, startxi struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar))[], substitutes struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid json))[])[]
+        description: ""
+
+      - name: lineups.team
+        data_type: struct(id bigint, "name" varchar, logo varchar, colors struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar)))
+        description: ""
+
+      - name: lineups.team.id
+        data_type: bigint
+        description: ""
+
+      - name: lineups.team."name"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.logo
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors
+        data_type: struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar))
+        description: ""
+
+      - name: lineups.team.colors.player
+        data_type: struct("primary" varchar, number varchar, border varchar)
+        description: ""
+
+      - name: lineups.team.colors.player."primary"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors.player.number
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors.player.border
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors.goalkeeper
+        data_type: struct("primary" varchar, number varchar, border varchar)
+        description: ""
+
+      - name: lineups.team.colors.goalkeeper."primary"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors.goalkeeper.number
+        data_type: varchar
+        description: ""
+
+      - name: lineups.team.colors.goalkeeper.border
+        data_type: varchar
+        description: ""
+
+      - name: lineups.coach
+        data_type: struct(id bigint, "name" varchar, photo varchar)
+        description: ""
+
+      - name: lineups.coach.id
+        data_type: bigint
+        description: ""
+
+      - name: lineups.coach."name"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.coach.photo
+        data_type: varchar
+        description: ""
+
+      - name: lineups.formation
+        data_type: varchar
+        description: ""
+
+      - name: lineups.startxi
+        data_type: struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar))[]
+        description: ""
+
+      - name: lineups.startxi.player
+        data_type: struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar)
+        description: ""
+
+      - name: lineups.startxi.player.id
+        data_type: bigint
+        description: ""
+
+      - name: lineups.startxi.player."name"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.startxi.player.number
+        data_type: bigint
+        description: ""
+
+      - name: lineups.startxi.player.pos
+        data_type: varchar
+        description: ""
+
+      - name: lineups.startxi.player.grid
+        data_type: varchar
+        description: ""
+
+      - name: lineups.substitutes
+        data_type: struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid json))[]
+        description: ""
+
+      - name: lineups.substitutes.player
+        data_type: struct(id bigint, "name" varchar, number bigint, pos varchar, grid json)
+        description: ""
+
+      - name: lineups.substitutes.player.id
+        data_type: bigint
+        description: ""
+
+      - name: lineups.substitutes.player."name"
+        data_type: varchar
+        description: ""
+
+      - name: lineups.substitutes.player.number
+        data_type: bigint
+        description: ""
+
+      - name: lineups.substitutes.player.pos
+        data_type: varchar
+        description: ""
+
+      - name: lineups.substitutes.player.grid
+        data_type: json
+        description: ""
+
+      - name: statistics
+        data_type: struct(team struct(id bigint, "name" varchar, logo varchar), "statistics" struct("type" varchar, "value" json)[])[]
+        description: ""
+
+      - name: statistics.team
+        data_type: struct(id bigint, "name" varchar, logo varchar)
+        description: ""
+
+      - name: statistics.team.id
+        data_type: bigint
+        description: ""
+
+      - name: statistics.team."name"
+        data_type: varchar
+        description: ""
+
+      - name: statistics.team.logo
+        data_type: varchar
+        description: ""
+
+      - name: statistics."statistics"
+        data_type: struct("type" varchar, "value" json)[]
+        description: ""
+
+      - name: statistics."statistics"."type"
+        data_type: varchar
+        description: ""
+
+      - name: statistics."statistics"."value"
+        data_type: json
+        description: ""
+
+      - name: players
+        data_type: struct(team struct(id bigint, "name" varchar, logo varchar, "update" timestamp), players struct(player struct(id bigint, "name" varchar, photo varchar), "statistics" struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[])[])[]
+        description: ""
+
+      - name: players.team
+        data_type: struct(id bigint, "name" varchar, logo varchar, "update" timestamp)
+        description: ""
+
+      - name: players.team.id
+        data_type: bigint
+        description: ""
+
+      - name: players.team."name"
+        data_type: varchar
+        description: ""
+
+      - name: players.team.logo
+        data_type: varchar
+        description: ""
+
+      - name: players.team."update"
+        data_type: timestamp
+        description: ""
+
+      - name: players.players
+        data_type: struct(player struct(id bigint, "name" varchar, photo varchar), "statistics" struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[])[]
+        description: ""
+
+      - name: players.players.player
+        data_type: struct(id bigint, "name" varchar, photo varchar)
+        description: ""
+
+      - name: players.players.player.id
+        data_type: bigint
+        description: ""
+
+      - name: players.players.player."name"
+        data_type: varchar
+        description: ""
+
+      - name: players.players.player.photo
+        data_type: varchar
+        description: ""
+
+      - name: players.players."statistics"
+        data_type: struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[]
+        description: ""
+
+      - name: players.players."statistics".games
+        data_type: struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean)
+        description: ""
+
+      - name: players.players."statistics".games."minutes"
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".games.number
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".games."position"
+        data_type: varchar
+        description: ""
+
+      - name: players.players."statistics".games.rating
+        data_type: varchar
+        description: ""
+
+      - name: players.players."statistics".games.captain
+        data_type: boolean
+        description: ""
+
+      - name: players.players."statistics".games.substitute
+        data_type: boolean
+        description: ""
+
+      - name: players.players."statistics".offsides
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".shots
+        data_type: struct(total bigint, "on" bigint)
+        description: ""
+
+      - name: players.players."statistics".shots.total
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".shots."on"
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".goals
+        data_type: struct(total bigint, conceded bigint, assists bigint, saves bigint)
+        description: ""
+
+      - name: players.players."statistics".goals.total
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".goals.conceded
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".goals.assists
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".goals.saves
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".passes
+        data_type: struct(total bigint, "key" bigint, accuracy varchar)
+        description: ""
+
+      - name: players.players."statistics".passes.total
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".passes."key"
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".passes.accuracy
+        data_type: varchar
+        description: ""
+
+      - name: players.players."statistics".tackles
+        data_type: struct(total bigint, blocks bigint, interceptions bigint)
+        description: ""
+
+      - name: players.players."statistics".tackles.total
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".tackles.blocks
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".tackles.interceptions
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".duels
+        data_type: struct(total bigint, won bigint)
+        description: ""
+
+      - name: players.players."statistics".duels.total
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".duels.won
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".dribbles
+        data_type: struct(attempts bigint, success bigint, past bigint)
+        description: ""
+
+      - name: players.players."statistics".dribbles.attempts
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".dribbles.success
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".dribbles.past
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".fouls
+        data_type: struct(drawn bigint, "committed" bigint)
+        description: ""
+
+      - name: players.players."statistics".fouls.drawn
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".fouls."committed"
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".cards
+        data_type: struct(yellow bigint, red bigint)
+        description: ""
+
+      - name: players.players."statistics".cards.yellow
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".cards.red
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".penalty
+        data_type: struct(won json, commited json, scored bigint, missed bigint, saved bigint)
+        description: ""
+
+      - name: players.players."statistics".penalty.won
+        data_type: json
+        description: ""
+
+      - name: players.players."statistics".penalty.commited
+        data_type: json
+        description: ""
+
+      - name: players.players."statistics".penalty.scored
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".penalty.missed
+        data_type: bigint
+        description: ""
+
+      - name: players.players."statistics".penalty.saved
+        data_type: bigint
+        description: ""
