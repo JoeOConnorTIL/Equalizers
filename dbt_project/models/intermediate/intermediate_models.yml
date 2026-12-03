@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int__players
+    description: ""
+    columns:
+      - name: player_id
+        data_type:
+        description: ""
+
+  - name: int__player_teams
+    description: ""
+    columns:
+      - name: player_id
+        data_type:
+        description: ""
