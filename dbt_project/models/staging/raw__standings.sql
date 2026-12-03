@@ -23,6 +23,6 @@ select
     --logo, 
     --flag, 
     season, 
-    standings,
+    --standings,
     unnest(standings, recursive:= true)
 from l1
