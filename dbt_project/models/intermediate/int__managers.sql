@@ -11,3 +11,6 @@ select distinct
     manager_photo_url
 
 from source
+
+
+
