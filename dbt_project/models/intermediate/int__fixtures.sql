@@ -28,12 +28,12 @@ select
     split_part(matchweek,' - ', 2)::int AS matchweek,
     --standings,
     home_team_id,
-    home_team_name,
-    home_team_logo,
+    --home_team_name,
+    --home_team_logo,
     home_team_win,
     away_team_id,
-    away_team_name,
-    away_team_logo,
+    --away_team_name,
+    --away_team_logo,
     away_team_win,
     home_team_goals,
     away_team_goals,
@@ -45,9 +45,9 @@ select
     away_team_goals_ET1H,
     home_team_goals_ET2H,
     away_team_goals_ET2H,
-    nested_events,
-    nested_lineups,
-    nested_statistics,
-    nested_players
+    --nested_events,
+    --nested_lineups,
+    --nested_statistics,
+    --nested_players
 
 from source
