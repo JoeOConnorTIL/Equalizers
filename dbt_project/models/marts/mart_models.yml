@@ -211,7 +211,12 @@ models:
 
       - name: team_statistics
         description: >
-          JSON object containing every source statistic for the fixture-team,
-          keyed by the original API statistic type. Values are intentionally
-          untyped in this mart because numeric counts and percentage or decimal
-          strings are both supplied by the source.
+          Raw JSON object containing every source statistic for the fixture-team,
+          keyed by the original API statistic type. This preserves source traceability.
+
+      - name: team_statistics_normalized
+        description: >
+          Canonical JSON object for LLM consumption. Metric keys use snake case,
+          counts and expected goals are numeric values, percentage fields end in
+          pct and contain 0-100 numbers, and card_received fields are booleans
+          derived from card counts.
