@@ -145,3 +145,73 @@ models:
                   - home_win
                   - away_win
                   - draw
+
+  - name: mart_team_match_stats
+    description: >
+      Match-team statistics with one row per fixture and team. Every source
+      team statistic is retained in the team_statistics JSON object; mixed
+      source values remain in their supplied representation for later typed
+      conversion when a downstream use case requires it.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - fixture_id
+              - team_id
+
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('mart_match')
+                field: fixture_id
+
+      - name: team_id
+        description: Identifier of the team represented by the row.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__teams')
+                field: team_id
+
+      - name: team_name
+        description: Human-readable team name.
+
+      - name: team_logo_url
+        description: URL for the team logo.
+
+      - name: team_side
+        description: Whether the team is the home or away team in the fixture.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - home
+                  - away
+
+      - name: league_id
+        description: Identifier of the league or competition.
+
+      - name: league_name
+        description: Human-readable league name.
+
+      - name: season_year
+        description: Season year associated with the fixture.
+
+      - name: matchweek
+        description: Numeric matchweek or round within the season.
+
+      - name: match_timestamp
+        description: Fixture start timestamp.
+
+      - name: team_statistics
+        description: >
+          JSON object containing every source statistic for the fixture-team,
+          keyed by the original API statistic type. Values are intentionally
+          untyped in this mart because numeric counts and percentage or decimal
+          strings are both supplied by the source.
