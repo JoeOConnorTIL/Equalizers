@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: mart_match
+    description: >
+      Match-level gold table with one row per fixture. It combines fixture facts,
+      league and venue dimensions, home and away team dimensions, and a derived
+      match result for analytics and matchweek payload generation.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - fixture_id
+
+    columns:
+      - name: fixture_id
+        description: Unique API fixture identifier and primary key for the mart.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: referee
+        description: Match referee name where available.
+
+      - name: match_timestamp
+        description: Scheduled or actual fixture start timestamp in the source timezone.
+        data_tests:
+          - not_null
+
+      - name: league_id
+        description: Identifier of the competition or league containing the fixture.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__leagues')
+                field: league_id
+
+      - name: league_name
+        description: Human-readable league name.
+
+      - name: league_country
+        description: Country associated with the league.
+
+      - name: league_logo_url
+        description: URL for the league logo.
+
+      - name: season_year
+        description: Season year associated with the fixture.
+        data_tests:
+          - not_null
+
+      - name: matchweek
+        description: Numeric fixture round within the season.
+        data_tests:
+          - not_null
+
+      - name: stadium_id
+        description: Identifier of the stadium hosting the fixture.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int__stadiums')
+                field: stadium_id
+
+      - name: stadium_name
+        description: Human-readable stadium name.
+
+      - name: stadium_location
+        description: City or other location associated with the stadium.
+
+      - name: home_team_id
+        description: Identifier of the home team.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__teams')
+                field: team_id
+
+      - name: home_team_name
+        description: Human-readable name of the home team.
+
+      - name: home_team_logo_url
+        description: URL for the home team logo.
+
+      - name: away_team_id
+        description: Identifier of the away team.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__teams')
+                field: team_id
+
+      - name: away_team_name
+        description: Human-readable name of the away team.
+
+      - name: away_team_logo_url
+        description: URL for the away team logo.
+
+      - name: home_team_goals
+        description: Full-time goals scored by the home team; null when unavailable.
+
+      - name: away_team_goals
+        description: Full-time goals scored by the away team; null when unavailable.
+
+      - name: home_team_goals_1H
+        description: Goals scored by the home team in the first half.
+
+      - name: away_team_goals_1H
+        description: Goals scored by the away team in the first half.
+
+      - name: home_team_goals_2H
+        description: Goals scored by the home team in the second half.
+
+      - name: away_team_goals_2H
+        description: Goals scored by the away team in the second half.
+
+      - name: home_team_goals_ET1H
+        description: Extra-time first-half goals scored by the home team.
+
+      - name: away_team_goals_ET1H
+        description: Extra-time first-half goals scored by the away team.
+
+      - name: home_team_goals_ET2H
+        description: Extra-time second-half goals scored by the home team.
+
+      - name: away_team_goals_ET2H
+        description: Extra-time second-half goals scored by the away team.
+
+      - name: home_team_win
+        description: Source-indicated winning flag for the home team.
+
+      - name: away_team_win
+        description: Source-indicated winning flag for the away team.
+
+      - name: match_result
+        description: "Derived full-time result: home_win, away_win, or draw."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - home_win
+                  - away_win
+                  - draw

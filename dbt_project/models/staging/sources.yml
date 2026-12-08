@@ -4,32 +4,26 @@ sources:
   - name: motherduck
     database: my_db
     schema: development
-    description: ""
+    description: Raw football API tables loaded into the MotherDuck development database.
     tables:
       - name: fixtures_raw
-        description: ""
+        description: Raw fixture API response payload.
         columns:
           - name: get
-            data_type: varchar
-            description: ""
+            description: API endpoint or resource requested.
           - name: parameters
-            data_type: struct(league varchar, season varchar, status varchar)
-            description: ""
+            description: Nested request parameters such as league, season, and status.
           - name: errors
-            data_type: json[]
-            description: ""
+            description: Nested API error payload, when present.
           - name: results
-            data_type: bigint
-            description: ""
+            description: Number of fixture results returned.
           - name: paging
-            data_type: struct("current" bigint, total bigint)
-            description: ""
+            description: Nested pagination details for the API response.
           - name: response
-            data_type: struct(fixture struct(id bigint, referee varchar, timezone varchar, date timestamp, "timestamp" bigint, periods struct("first" bigint, "second" bigint), venue struct(id bigint, "name" varchar, city varchar), status struct(long varchar, short varchar, elapsed bigint, extra bigint)), league struct(id bigint, "name" varchar, country varchar, logo varchar, flag varchar, season bigint, round varchar, standings boolean), teams struct(home struct(id bigint, "name" varchar, logo varchar, winner boolean), away struct(id bigint, "name" varchar, logo varchar, winner boolean)), goals struct(home bigint, away bigint), score struct(halftime struct(home bigint, away bigint), fulltime struct(home bigint, away bigint), extratime struct(home json, away json), penalty struct(home json, away json)))[]
-            description: ""
-
-      - name: statistics_raw
-        description: ""
+            description: Nested fixture response array containing match, league, team, goal, score, event, lineup, statistics, and player payloads.
 
       - name: standings_raw
-        description: ""
+        description: Raw standings API response payload.
+
+      - name: statistics_raw
+        description: Raw statistics API response payload, if loaded as a source table.
