@@ -165,453 +165,187 @@ models:
         description: ""
 
       - name: events
-        data_type: struct("time" struct(elapsed bigint, extra bigint), team struct(id bigint, "name" varchar, logo varchar), player struct(id bigint, "name" varchar), assist struct(id bigint, "name" varchar), "type" varchar, detail varchar, "comments" varchar)[]
-        description: ""
-
-      - name: events."time"
-        data_type: struct(elapsed bigint, extra bigint)
-        description: ""
-
-      - name: events."time".elapsed
-        data_type: bigint
-        description: ""
-
-      - name: events."time".extra
-        data_type: bigint
-        description: ""
-
-      - name: events.team
-        data_type: struct(id bigint, "name" varchar, logo varchar)
-        description: ""
-
-      - name: events.team.id
-        data_type: bigint
-        description: ""
-
-      - name: events.team."name"
-        data_type: varchar
-        description: ""
-
-      - name: events.team.logo
-        data_type: varchar
-        description: ""
-
-      - name: events.player
-        data_type: struct(id bigint, "name" varchar)
-        description: ""
-
-      - name: events.player.id
-        data_type: bigint
-        description: ""
-
-      - name: events.player."name"
-        data_type: varchar
-        description: ""
-
-      - name: events.assist
-        data_type: struct(id bigint, "name" varchar)
-        description: ""
-
-      - name: events.assist.id
-        data_type: bigint
-        description: ""
-
-      - name: events.assist."name"
-        data_type: varchar
-        description: ""
-
-      - name: events."type"
-        data_type: varchar
-        description: ""
-
-      - name: events.detail
-        data_type: varchar
-        description: ""
-
-      - name: events."comments"
-        data_type: varchar
-        description: ""
+        description: Nested array of match events, including event timing, team, player, assist, event type, detail, and comments.
 
       - name: lineups
-        data_type: struct(team struct(id bigint, "name" varchar, logo varchar, colors struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar))), coach struct(id bigint, "name" varchar, photo varchar), formation varchar, startxi struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar))[], substitutes struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid json))[])[]
-        description: ""
-
-      - name: lineups.team
-        data_type: struct(id bigint, "name" varchar, logo varchar, colors struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar)))
-        description: ""
-
-      - name: lineups.team.id
-        data_type: bigint
-        description: ""
-
-      - name: lineups.team."name"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.logo
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors
-        data_type: struct(player struct("primary" varchar, number varchar, border varchar), goalkeeper struct("primary" varchar, number varchar, border varchar))
-        description: ""
-
-      - name: lineups.team.colors.player
-        data_type: struct("primary" varchar, number varchar, border varchar)
-        description: ""
-
-      - name: lineups.team.colors.player."primary"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors.player.number
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors.player.border
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors.goalkeeper
-        data_type: struct("primary" varchar, number varchar, border varchar)
-        description: ""
-
-      - name: lineups.team.colors.goalkeeper."primary"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors.goalkeeper.number
-        data_type: varchar
-        description: ""
-
-      - name: lineups.team.colors.goalkeeper.border
-        data_type: varchar
-        description: ""
-
-      - name: lineups.coach
-        data_type: struct(id bigint, "name" varchar, photo varchar)
-        description: ""
-
-      - name: lineups.coach.id
-        data_type: bigint
-        description: ""
-
-      - name: lineups.coach."name"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.coach.photo
-        data_type: varchar
-        description: ""
-
-      - name: lineups.formation
-        data_type: varchar
-        description: ""
-
-      - name: lineups.startxi
-        data_type: struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar))[]
-        description: ""
-
-      - name: lineups.startxi.player
-        data_type: struct(id bigint, "name" varchar, number bigint, pos varchar, grid varchar)
-        description: ""
-
-      - name: lineups.startxi.player.id
-        data_type: bigint
-        description: ""
-
-      - name: lineups.startxi.player."name"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.startxi.player.number
-        data_type: bigint
-        description: ""
-
-      - name: lineups.startxi.player.pos
-        data_type: varchar
-        description: ""
-
-      - name: lineups.startxi.player.grid
-        data_type: varchar
-        description: ""
-
-      - name: lineups.substitutes
-        data_type: struct(player struct(id bigint, "name" varchar, number bigint, pos varchar, grid json))[]
-        description: ""
-
-      - name: lineups.substitutes.player
-        data_type: struct(id bigint, "name" varchar, number bigint, pos varchar, grid json)
-        description: ""
-
-      - name: lineups.substitutes.player.id
-        data_type: bigint
-        description: ""
-
-      - name: lineups.substitutes.player."name"
-        data_type: varchar
-        description: ""
-
-      - name: lineups.substitutes.player.number
-        data_type: bigint
-        description: ""
-
-      - name: lineups.substitutes.player.pos
-        data_type: varchar
-        description: ""
-
-      - name: lineups.substitutes.player.grid
-        data_type: json
-        description: ""
+        description: Nested array of team lineup payloads, including team, coach, formation, starting XI, substitutes, colors, and player details.
 
       - name: statistics
-        data_type: struct(team struct(id bigint, "name" varchar, logo varchar), "statistics" struct("type" varchar, "value" json)[])[]
-        description: ""
-
-      - name: statistics.team
-        data_type: struct(id bigint, "name" varchar, logo varchar)
-        description: ""
-
-      - name: statistics.team.id
-        data_type: bigint
-        description: ""
-
-      - name: statistics.team."name"
-        data_type: varchar
-        description: ""
-
-      - name: statistics.team.logo
-        data_type: varchar
-        description: ""
-
-      - name: statistics."statistics"
-        data_type: struct("type" varchar, "value" json)[]
-        description: ""
-
-      - name: statistics."statistics"."type"
-        data_type: varchar
-        description: ""
-
-      - name: statistics."statistics"."value"
-        data_type: json
-        description: ""
+        description: Nested array of team statistics, including team identity and named statistic values.
 
       - name: players
-        data_type: struct(team struct(id bigint, "name" varchar, logo varchar, "update" timestamp), players struct(player struct(id bigint, "name" varchar, photo varchar), "statistics" struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[])[])[]
-        description: ""
+        description: Nested array of team player payloads, including player identity and nested game, shot, pass, tackle, duel, foul, card, and penalty statistics.
 
-      - name: players.team
-        data_type: struct(id bigint, "name" varchar, logo varchar, "update" timestamp)
-        description: ""
+  - name: raw__fixtures
+    description: Selects the top-level fixture API envelope for downstream flattening.
+    columns:
+      - name: get
+        description: API resource requested.
+      - name: parameters
+        description: Nested request parameters.
+      - name: errors
+        description: Nested API error payload, when present.
+      - name: results
+        description: Number of results returned.
+      - name: paging
+        description: Nested pagination details.
+      - name: response
+        description: Nested fixture response array.
 
-      - name: players.team.id
-        data_type: bigint
-        description: ""
+  - name: raw__standings
+    description: Selects team-level and nested standings payload fields from the raw standings source.
+    columns:
+      - name: team_id
+        description: Identifier of the team.
+      - name: season
+        description: Season year associated with the standings row.
+      - name: standings
+        description: Nested standings records for the team.
 
-      - name: players.team."name"
-        data_type: varchar
-        description: ""
+  - name: stg_second_level_unnest__fixtures
+    description: Fixtures with nested API objects unnested into one flat record per fixture.
+    columns:
+      - name: fixture_id
+        description: Unique fixture identifier.
+      - name: referee
+        description: Match referee name.
+      - name: match_timestamp
+        description: Scheduled or actual fixture start timestamp.
+      - name: stadium_id
+        description: Identifier of the fixture venue.
+      - name: stadium_name
+        description: Name of the fixture venue.
+      - name: stadium_city
+        description: City of the fixture venue.
+      - name: match_status_long
+        description: Long-form match status.
+      - name: match_status_short
+        description: Short-form match status.
+      - name: league_id
+        description: Identifier of the league or competition.
+      - name: league_name
+        description: Human-readable league name.
+      - name: league_country
+        description: League country.
+      - name: league_logo_url
+        description: URL for the league logo.
+      - name: season_year
+        description: Season year for the fixture.
+      - name: matchweek
+        description: Matchweek or round name.
+      - name: home_team_id
+        description: Identifier of the home team.
+      - name: home_team_name
+        description: Home team name.
+      - name: home_team_logo
+        description: URL for the home team logo.
+      - name: home_team_win
+        description: Source winning flag for the home team.
+      - name: away_team_id
+        description: Identifier of the away team.
+      - name: away_team_name
+        description: Away team name.
+      - name: away_team_logo
+        description: URL for the away team logo.
+      - name: away_team_win
+        description: Source winning flag for the away team.
+      - name: home_team_goals
+        description: Full-time home goals.
+      - name: away_team_goals
+        description: Full-time away goals.
+      - name: home_team_goals_1H
+        description: Home goals in the first half.
+      - name: away_team_goals_1H
+        description: Away goals in the first half.
+      - name: home_team_goals_2H
+        description: Home goals in the second half.
+      - name: away_team_goals_2H
+        description: Away goals in the second half.
+      - name: home_team_goals_ET1H
+        description: Home goals in the first extra-time half.
+      - name: away_team_goals_ET1H
+        description: Away goals in the first extra-time half.
+      - name: home_team_goals_ET2H
+        description: Home goals in the second extra-time half.
+      - name: away_team_goals_ET2H
+        description: Away goals in the second extra-time half.
+      - name: nested_events
+        description: Nested event array retained for event unnesting.
+      - name: nested_lineups
+        description: Nested lineup array retained for lineup unnesting.
+      - name: nested_statistics
+        description: Nested team statistics array retained for statistics unnesting.
+      - name: nested_players
+        description: Nested player array retained for player unnesting.
 
-      - name: players.team.logo
-        data_type: varchar
-        description: ""
+  - name: stg_unnest__events
+    description: One row per unnested fixture event.
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+      - name: game_minute
+        description: Match minute in which the event occurred.
+      - name: added_time
+        description: Added-time minute, where supplied.
+      - name: team_id
+        description: Identifier of the team associated with the event.
+      - name: team_name
+        description: Team name associated with the event.
+      - name: player_id
+        description: Primary player associated with the event.
+      - name: player_name
+        description: Primary player name.
+      - name: second_player_id
+        description: Secondary player associated with the event, such as an assist target.
+      - name: second_player_name
+        description: Secondary player name.
+      - name: event_type
+        description: Event category.
+      - name: event_detail
+        description: Detailed event classification.
+      - name: extra_detail
+        description: Additional event comment or detail.
 
-      - name: players.team."update"
-        data_type: timestamp
-        description: ""
+  - name: stg_unnest__lineups
+    description: One row per unnested fixture lineup payload.
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+      - name: match_timestamp
+        description: Fixture start timestamp.
+      - name: id
+        description: Team identifier.
+      - name: name
+        description: Team name.
+      - name: manager_id
+        description: Identifier of the team manager.
+      - name: manager_name
+        description: Manager name.
+      - name: manager_photo_url
+        description: URL for the manager photo.
+      - name: formation
+        description: Team formation.
+      - name: startxi
+        description: Nested starting XI payload.
+      - name: substitutes
+        description: Nested substitutes payload.
 
-      - name: players.players
-        data_type: struct(player struct(id bigint, "name" varchar, photo varchar), "statistics" struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[])[]
-        description: ""
-
-      - name: players.players.player
-        data_type: struct(id bigint, "name" varchar, photo varchar)
-        description: ""
-
-      - name: players.players.player.id
-        data_type: bigint
-        description: ""
-
-      - name: players.players.player."name"
-        data_type: varchar
-        description: ""
-
-      - name: players.players.player.photo
-        data_type: varchar
-        description: ""
-
-      - name: players.players."statistics"
-        data_type: struct(games struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean), offsides bigint, shots struct(total bigint, "on" bigint), goals struct(total bigint, conceded bigint, assists bigint, saves bigint), passes struct(total bigint, "key" bigint, accuracy varchar), tackles struct(total bigint, blocks bigint, interceptions bigint), duels struct(total bigint, won bigint), dribbles struct(attempts bigint, success bigint, past bigint), fouls struct(drawn bigint, "committed" bigint), cards struct(yellow bigint, red bigint), penalty struct(won json, commited json, scored bigint, missed bigint, saved bigint))[]
-        description: ""
-
-      - name: players.players."statistics".games
-        data_type: struct("minutes" bigint, number bigint, "position" varchar, rating varchar, captain boolean, substitute boolean)
-        description: ""
-
-      - name: players.players."statistics".games."minutes"
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".games.number
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".games."position"
-        data_type: varchar
-        description: ""
-
-      - name: players.players."statistics".games.rating
-        data_type: varchar
-        description: ""
-
-      - name: players.players."statistics".games.captain
-        data_type: boolean
-        description: ""
-
-      - name: players.players."statistics".games.substitute
-        data_type: boolean
-        description: ""
-
-      - name: players.players."statistics".offsides
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".shots
-        data_type: struct(total bigint, "on" bigint)
-        description: ""
-
-      - name: players.players."statistics".shots.total
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".shots."on"
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".goals
-        data_type: struct(total bigint, conceded bigint, assists bigint, saves bigint)
-        description: ""
-
-      - name: players.players."statistics".goals.total
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".goals.conceded
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".goals.assists
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".goals.saves
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".passes
-        data_type: struct(total bigint, "key" bigint, accuracy varchar)
-        description: ""
-
-      - name: players.players."statistics".passes.total
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".passes."key"
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".passes.accuracy
-        data_type: varchar
-        description: ""
-
-      - name: players.players."statistics".tackles
-        data_type: struct(total bigint, blocks bigint, interceptions bigint)
-        description: ""
-
-      - name: players.players."statistics".tackles.total
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".tackles.blocks
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".tackles.interceptions
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".duels
-        data_type: struct(total bigint, won bigint)
-        description: ""
-
-      - name: players.players."statistics".duels.total
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".duels.won
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".dribbles
-        data_type: struct(attempts bigint, success bigint, past bigint)
-        description: ""
-
-      - name: players.players."statistics".dribbles.attempts
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".dribbles.success
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".dribbles.past
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".fouls
-        data_type: struct(drawn bigint, "committed" bigint)
-        description: ""
-
-      - name: players.players."statistics".fouls.drawn
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".fouls."committed"
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".cards
-        data_type: struct(yellow bigint, red bigint)
-        description: ""
-
-      - name: players.players."statistics".cards.yellow
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".cards.red
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".penalty
-        data_type: struct(won json, commited json, scored bigint, missed bigint, saved bigint)
-        description: ""
-
-      - name: players.players."statistics".penalty.won
-        data_type: json
-        description: ""
-
-      - name: players.players."statistics".penalty.commited
-        data_type: json
-        description: ""
-
-      - name: players.players."statistics".penalty.scored
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".penalty.missed
-        data_type: bigint
-        description: ""
-
-      - name: players.players."statistics".penalty.saved
-        data_type: bigint
-        description: ""
+  - name: stg_unnest__players
+    description: One row per unnested fixture team-player payload.
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+      - name: match_timestamp
+        description: Fixture start timestamp.
+      - name: team_id
+        description: Identifier of the team.
+      - name: updated_timestamp
+        description: Source update timestamp for the player payload.
+      - name: player_id
+        description: Unique player identifier.
+      - name: name
+        description: Player name.
+      - name: photo
+        description: URL for the player photo.
+      - name: statistics
+        description: Nested player statistics payload retained for flattening.
