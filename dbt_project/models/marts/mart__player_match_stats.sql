@@ -36,7 +36,7 @@ matches as (
         match_timestamp,
         home_team_id,
         away_team_id
-    from {{ ref('mart_match') }}
+    from {{ ref('mart__match') }}
 
 )
 

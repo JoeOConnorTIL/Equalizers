@@ -1,7 +1,7 @@
 with sorted_players as (
 
     select *
-    from {{ ref('mart_player_match_stats') }}
+    from {{ ref('mart__player_match_stats') }}
 
 ),
 
@@ -59,7 +59,7 @@ team_objects as (
                 'players', coalesce(player_objects.players, '[]'::json)
             )
         ) as teams
-    from {{ ref('mart_team_match_stats') }} as team_stats
+    from {{ ref('mart__team_match_stats') }} as team_stats
     left join player_objects
         on team_stats.fixture_id = player_objects.fixture_id
         and team_stats.team_id = player_objects.team_id
@@ -125,7 +125,7 @@ fixture_objects as (
         coalesce(sum(case when matches.match_result = 'draw' then 1 else 0 end), 0) as draw_count,
         min(matches.match_timestamp) as first_match_timestamp,
         max(matches.match_timestamp) as last_match_timestamp
-    from {{ ref('mart_match') }} as matches
+    from {{ ref('mart__match') }} as matches
     left join team_objects
         on matches.fixture_id = team_objects.fixture_id
     group by

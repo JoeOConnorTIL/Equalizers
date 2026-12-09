@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: mart_match
+  - name: mart__match
     description: >
       Match-level gold table with one row per fixture. It combines fixture facts,
       league and venue dimensions, home and away team dimensions, and a derived
@@ -146,7 +146,7 @@ models:
                   - away_win
                   - draw
 
-  - name: mart_team_match_stats
+  - name: mart__team_match_stats
     description: >
       Match-team statistics with one row per fixture and team. Every source
       team statistic is retained in the team_statistics JSON object; mixed
@@ -221,7 +221,7 @@ models:
           pct and contain 0-100 numbers, and card_received fields are booleans
           derived from card counts.
 
-  - name: mart_player_match_stats
+  - name: mart__player_match_stats
     description: >
       Match-player statistics with one row per fixture, team, and player.
       Flat typed fields support analytics, while player_statistics_normalized
@@ -404,7 +404,7 @@ models:
           numbers, boolean fields are true or false, unavailable values remain null,
           and keys use snake case.
 
-  - name: mart_matchweek
+  - name: mart__matchweek
     description: >
       Matchweek-level payload with one row per league, season, and matchweek.
       It combines fixtures, teams, team statistics, and all player statistics
