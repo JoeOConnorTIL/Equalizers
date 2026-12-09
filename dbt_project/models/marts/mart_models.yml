@@ -403,3 +403,65 @@ models:
           Canonical JSON object for LLM consumption. Numeric match metrics are
           numbers, boolean fields are true or false, unavailable values remain null,
           and keys use snake case.
+
+  - name: mart_matchweek
+    description: >
+      Matchweek-level payload with one row per league, season, and matchweek.
+      It combines fixtures, teams, team statistics, and all player statistics
+      into a nested JSON object for downstream LLM question generation.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - league_id
+              - season_year
+              - matchweek
+
+    columns:
+      - name: league_id
+        description: Identifier of the league or competition.
+        data_tests:
+          - not_null
+
+      - name: league_name
+        description: Human-readable league name.
+
+      - name: season_year
+        description: Season year associated with the matchweek.
+        data_tests:
+          - not_null
+
+      - name: matchweek
+        description: Numeric matchweek or round within the season.
+        data_tests:
+          - not_null
+
+      - name: fixture_count
+        description: Number of fixtures in the matchweek payload.
+        data_tests:
+          - not_null
+
+      - name: goal_count
+        description: Total full-time goals across completed fixtures in the matchweek.
+
+      - name: home_win_count
+        description: Number of fixtures won by the home team.
+
+      - name: away_win_count
+        description: Number of fixtures won by the away team.
+
+      - name: draw_count
+        description: Number of drawn fixtures.
+
+      - name: first_match_timestamp
+        description: Earliest kickoff timestamp in the matchweek.
+
+      - name: last_match_timestamp
+        description: Latest kickoff timestamp in the matchweek.
+
+      - name: matchweek_payload
+        description: >
+          Nested JSON payload containing league and matchweek context, summary
+          counts, fixtures, fixture teams, normalized team statistics, and all
+          normalized player statistics.
