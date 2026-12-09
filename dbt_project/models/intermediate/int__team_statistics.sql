@@ -30,4 +30,4 @@ l3 as
     from l2
 )
 
-select * from l2
+select * from l3
