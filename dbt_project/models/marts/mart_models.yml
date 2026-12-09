@@ -220,3 +220,186 @@ models:
           counts and expected goals are numeric values, percentage fields end in
           pct and contain 0-100 numbers, and card_received fields are booleans
           derived from card counts.
+
+  - name: mart_player_match_stats
+    description: >
+      Match-player statistics with one row per fixture, team, and player.
+      Flat typed fields support analytics, while player_statistics_normalized
+      provides a stable JSON contract for downstream matchweek payloads.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - fixture_id
+              - team_id
+              - player_id
+
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('mart_match')
+                field: fixture_id
+
+      - name: team_id
+        description: Identifier of the player's team in the fixture.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__teams')
+                field: team_id
+
+      - name: team_name
+        description: Human-readable team name.
+
+      - name: team_logo_url
+        description: URL for the team logo.
+
+      - name: team_side
+        description: Whether the team is the home or away team.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - home
+                  - away
+
+      - name: player_id
+        description: Identifier of the player.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int__players')
+                field: player_id
+
+      - name: player_name
+        description: Human-readable player name.
+
+      - name: player_photo_url
+        description: URL for the player photo.
+
+      - name: shirt_number
+        description: Player shirt number in the fixture.
+
+      - name: position
+        description: Player position in the fixture.
+
+      - name: minutes_played
+        description: Minutes played by the player.
+
+      - name: rating
+        description: Source player rating cast to a decimal number.
+
+      - name: captain
+        description: Whether the player was the team captain.
+
+      - name: substitute
+        description: Whether the player participated as a substitute.
+
+      - name: offsides
+        description: Number of offsides recorded.
+
+      - name: shots
+        description: Total shots attempted.
+
+      - name: shots_on_target
+        description: Shots recorded on target.
+
+      - name: goals
+        description: Goals scored.
+
+      - name: goals_conceded
+        description: Goals conceded while the player was on the field or in goal.
+
+      - name: assists
+        description: Assists provided.
+
+      - name: saves
+        description: Goalkeeper saves made.
+
+      - name: passes_attempted
+        description: Total passes attempted.
+
+      - name: key_passes
+        description: Passes that led directly to a scoring opportunity.
+
+      - name: passes_completed
+        description: Numeric pass-completion detail supplied by the source.
+
+      - name: tackles_total
+        description: Total tackles attempted.
+
+      - name: blocks
+        description: Shots or passes blocked.
+
+      - name: interceptions
+        description: Possession interceptions made.
+
+      - name: duels_total
+        description: Total duels contested.
+
+      - name: duels_won
+        description: Duels won.
+
+      - name: dribbles_attempted
+        description: Dribbles attempted.
+
+      - name: successful_dribbles
+        description: Successful dribbles completed.
+
+      - name: dribbled_past_count
+        description: Times the player was dribbled past.
+
+      - name: fouls_drawn
+        description: Fouls drawn by the player.
+
+      - name: fouls_committed
+        description: Fouls committed by the player.
+
+      - name: yellow_cards
+        description: Yellow cards received.
+
+      - name: red_cards
+        description: Red cards received.
+
+      - name: penalties_scored
+        description: Penalties scored.
+
+      - name: penalties_missed
+        description: Penalties missed.
+
+      - name: penalties_saved
+        description: Penalties saved.
+
+      - name: yellow_card_received
+        description: Whether the player received at least one yellow card.
+
+      - name: red_card_received
+        description: Whether the player received at least one red card.
+
+      - name: league_id
+        description: Identifier of the league or competition.
+
+      - name: league_name
+        description: Human-readable league name.
+
+      - name: season_year
+        description: Season year associated with the fixture.
+
+      - name: matchweek
+        description: Numeric matchweek or round within the season.
+
+      - name: match_timestamp
+        description: Fixture start timestamp.
+
+      - name: player_statistics_normalized
+        description: >
+          Canonical JSON object for LLM consumption. Numeric match metrics are
+          numbers, boolean fields are true or false, unavailable values remain null,
+          and keys use snake case.
