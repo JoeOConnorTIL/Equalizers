@@ -8,6 +8,7 @@ load_dotenv()
 motherduck_token= os.getenv('DBT_ENV_SECRET_MOTHERDUCK_TOKEN')
 database='my_db'
 schema='development'
+data_dir = 'sample_data'
 
 league_id = 39
 season_year = 2023
@@ -30,4 +31,10 @@ if len(rows) > 1:
     raise ValueError(f"Expected 1 row, got {len(rows)}. Handle multiple rows explicitly.")
 
 payload_obj = json.loads(rows[0][0])
+
 print(payload_obj)
+
+output_path = (f"{data_dir}/matchweek_{league_id}_{season_year}_mw{matchweek}.json")
+
+with open(output_path, "w") as f:
+    json.dump(payload_obj, f)
