@@ -463,5 +463,5 @@ models:
       - name: matchweek_payload
         description: >
           Nested JSON payload containing league and matchweek context, summary
-          counts, fixtures, fixture teams, normalized team statistics, and all
-          normalized player statistics.
+          counts, fixtures, fixture teams, normalized team and player statistics,
+          and normalized fixture events with explicit primary and related player roles.

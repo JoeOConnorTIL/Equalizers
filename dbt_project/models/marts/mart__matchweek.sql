@@ -72,6 +72,44 @@ team_objects as (
 
 ),
 
+event_objects as (
+
+    select
+        fixture_id,
+        json_group_array(
+            json_object(
+                'game_minute', game_minute,
+                'added_time', added_time,
+                'team_id', team_id,
+                'team_name', team_name,
+                'event_type', event_type,
+                'event_detail', event_detail,
+                'normalized_event_type', normalized_event_type,
+                'event_category', event_category,
+                'extra_detail', extra_detail,
+                'primary_player', case
+                    when primary_player_id is null and primary_player_name is null then null
+                    else json_object(
+                        'role', primary_role,
+                        'player_id', primary_player_id,
+                        'player_name', primary_player_name
+                    )
+                end,
+                'related_player', case
+                    when related_player_id is null and related_player_name is null then null
+                    else json_object(
+                        'role', related_role,
+                        'player_id', related_player_id,
+                        'player_name', related_player_name
+                    )
+                end
+            )
+        ) as events
+    from {{ ref('int__events') }}
+    group by fixture_id
+
+),
+
 fixture_objects as (
 
     select
@@ -108,7 +146,8 @@ fixture_objects as (
                     'away', matches.away_team_goals
                 ),
                 'match_result', matches.match_result,
-                'teams', coalesce(team_objects.teams, '[]'::json)
+                'teams', coalesce(team_objects.teams, '[]'::json),
+                'events', coalesce(event_objects.events, '[]'::json)
             )
         ) as fixtures,
         count(*) as fixture_count,
@@ -128,6 +167,8 @@ fixture_objects as (
     from {{ ref('mart__match') }} as matches
     left join team_objects
         on matches.fixture_id = team_objects.fixture_id
+    left join event_objects
+        on matches.fixture_id = event_objects.fixture_id
     group by
         matches.league_id,
         matches.league_name,

@@ -218,3 +218,41 @@ models:
         description: First fixture in the manager-team stint.
       - name: valid_to_fixture
         description: Last fixture in the manager-team stint.
+
+  - name: int__events
+    description: >
+      Normalized match events at one row per fixture event. Raw API event fields
+      remain available, while primary and related player roles express event-specific meaning.
+    columns:
+      - name: fixture_id
+        description: Identifier of the fixture.
+      - name: game_minute
+        description: Match minute in which the event occurred.
+      - name: added_time
+        description: Added-time minute, when supplied.
+      - name: team_id
+        description: Identifier of the team associated with the event.
+      - name: team_name
+        description: Name of the team associated with the event.
+      - name: event_type
+        description: Raw API event type.
+      - name: event_detail
+        description: Raw API event detail.
+      - name: extra_detail
+        description: Raw API event comment or extra detail.
+      - name: primary_player_id
+        description: Identifier of the primary player in the event.
+      - name: primary_player_name
+        description: Name of the primary player in the event.
+      - name: related_player_id
+        description: Identifier of the related player, such as an assister or substitute on.
+      - name: related_player_name
+        description: Name of the related player, such as an assister or substitute on.
+      - name: normalized_event_type
+        description: "Canonical event type: goal, card, substitution, var, or other."
+      - name: primary_role
+        description: "Event-specific meaning of the primary player slot."
+      - name: related_role
+        description: "Event-specific meaning of the related player slot."
+      - name: event_category
+        description: "Broad event category: goal, disciplinary, lineup_change, review, or event."
