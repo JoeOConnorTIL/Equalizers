@@ -6,7 +6,7 @@ select
     league,
     season,
     matchweek,
-    generated_at
+    generated_at,
     model,
     questions
 from input
