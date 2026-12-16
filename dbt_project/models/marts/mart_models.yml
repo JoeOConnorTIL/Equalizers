@@ -167,7 +167,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('mart_match')
+                to: ref('mart__match')
                 field: fixture_id
 
       - name: team_id
@@ -242,7 +242,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('mart_match')
+                to: ref('mart__match')
                 field: fixture_id
 
       - name: team_id
