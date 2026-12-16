@@ -167,7 +167,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('mart_match')
+                to: ref('mart__match')
                 field: fixture_id
 
       - name: team_id
@@ -242,7 +242,7 @@ models:
           - not_null
           - relationships:
               arguments:
-                to: ref('mart_match')
+                to: ref('mart__match')
                 field: fixture_id
 
       - name: team_id
@@ -465,3 +465,100 @@ models:
           Nested JSON payload containing league and matchweek context, summary
           counts, fixtures, fixture teams, normalized team and player statistics,
           and normalized fixture events with explicit primary and related player roles.
+
+  - name: mart__questions
+    description: >
+      Consumer-facing question table with one row per question in a generated
+      batch. Preserves batch provenance and the source fixture identifier without
+      joining additional match context.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - league
+              - season
+              - matchweek
+              - generated_at
+              - model
+              - question_id
+
+    columns:
+      - name: league
+        description: League identifier associated with the generated question batch.
+        data_tests:
+          - not_null
+
+      - name: season
+        description: Season year associated with the generated question batch.
+        data_tests:
+          - not_null
+
+      - name: matchweek
+        description: Matchweek associated with the generated question batch.
+        data_tests:
+          - not_null
+
+      - name: generated_at
+        description: UTC timestamp when the LLM generated the question batch.
+        data_tests:
+          - not_null
+
+      - name: model
+        description: LLM model identifier used to generate the questions.
+        data_tests:
+          - not_null
+
+      - name: question_id
+        description: Sequential question identifier within the generated batch.
+        data_tests:
+          - not_null
+
+      - name: fixture_id
+        description: Fixture identifier the question is based on.
+        data_tests:
+          - not_null
+
+      - name: topic
+        description: Maths topic covered by the question.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Addition & Subtraction
+                  - Fractions & Percentages
+                  - Time
+                  - League Table
+
+      - name: difficulty
+        description: Curriculum difficulty level assigned to the question.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Core
+                  - Stretch
+
+      - name: age_group
+        description: UK primary school key stage the question targets.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - KS1
+                  - KS2
+
+      - name: question_text
+        description: Student-facing maths word problem.
+        data_tests:
+          - not_null
+
+      - name: working_out
+        description: Step-by-step calculation used to reach the final answer.
+        data_tests:
+          - not_null
+
+      - name: final_answer
+        description: Final answer to the question, including units where applicable.
+        data_tests:
+          - not_null

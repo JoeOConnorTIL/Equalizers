@@ -49,7 +49,7 @@ def upload_to_db(target_dir = "./data", database = 'my_db', schema = 'developmen
                 try:
                     con.execute(f"""
                     CREATE TABLE IF NOT EXISTS {database}.{schema}.{folder.name}_raw AS
-                    SELECT * FROM './data/{folder.name}/*.json'
+                    SELECT * FROM '{target_dir}{folder.name}/*.json'
                     """
                             )
                     os.remove(folder)

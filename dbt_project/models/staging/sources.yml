@@ -27,3 +27,19 @@ sources:
 
       - name: statistics_raw
         description: Raw statistics API response payload, if loaded as a source table.
+
+      - name: questions_raw
+        description: Generated question batches uploaded to MotherDuck, including batch metadata and a nested array of questions.
+        columns:
+          - name: league
+            description: League identifier associated with the generated question batch.
+          - name: season
+            description: Season year associated with the generated question batch.
+          - name: matchweek
+            description: Matchweek associated with the generated question batch.
+          - name: generated_at
+            description: UTC timestamp when the LLM generated the question batch.
+          - name: model
+            description: LLM model identifier used to generate the questions.
+          - name: questions
+            description: Nested array of generated questions with their metadata, working, and final answers.
