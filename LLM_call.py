@@ -1,5 +1,5 @@
 import json
-import os
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -7,15 +7,35 @@ from typing import Literal
 from dotenv import find_dotenv, load_dotenv
 from google import genai
 from pydantic import BaseModel, Field
-import logging
 
-logger = logging.getlogger()
+logger = logging.getLogger(__name__)
 league_id = 39
 season_year = 2023
 matchweek = 11
 
 
-def generate_questions(league_id: int , season_year: int, matchweek: int):
+def generate_questions(
+    league_id: int,
+    season_year: int,
+    matchweek: int,
+    model: str = "gemini-3.5-flash-lite",
+) -> bool:
+    try:
+        return _generate_questions(league_id, season_year, matchweek, model)
+    except Exception:
+        logger.exception(
+            "Question generation failed for league %s, season %s, matchweek %s using model %s.",
+            league_id,
+            season_year,
+            matchweek,
+            model,
+        )
+        return False
+
+
+def _generate_questions(
+    league_id: int, season_year: int, matchweek: int, model: str
+) -> bool:
 # 1. Define the strict output schema
     class MathsQuestion(BaseModel):
         question_id: int
@@ -55,8 +75,6 @@ def generate_questions(league_id: int , season_year: int, matchweek: int):
     # 2. Load environment variables and initialise client
     load_dotenv(find_dotenv())
     client = genai.Client()  # Reads GEMINI_API_KEY automatically
-    MODEL_NAME = "gemini-3.5-flash-lite"
-
     # 3. Load matchweek JSON payload
 
     matchweek_path = (
@@ -160,85 +178,104 @@ def generate_questions(league_id: int , season_year: int, matchweek: int):
     """
 
     # 5. Generate and validate structured output, retrying repetitive responses
-    def validate_result(candidate: GeneratedQuestions) -> None:
+    def validate_result(candidate: GeneratedQuestions) -> bool:
         ks1_count = sum(question.age_group == "KS1" for question in candidate.questions)
         ks2_count = sum(question.age_group == "KS2" for question in candidate.questions)
 
         if len(candidate.questions) != 10:
-            raise ValueError(f"Expected 10 questions, received {len(candidate.questions)}.")
-        if ks1_count != 5 or ks2_count != 5:
-            raise ValueError(
-                f"Expected 5 KS1 and 5 KS2 questions, received {ks1_count} and {ks2_count}."
+            logger.error(
+                "Expected 10 questions, received %s.", len(candidate.questions)
             )
+            return False
+            
+        if ks1_count != 5 or ks2_count != 5:
+            logger.error(
+                "Expected 5 KS1 and 5 KS2 questions, received %s and %s.",
+                ks1_count,
+                ks2_count,
+            )
+            return False
 
         for question in candidate.questions[:5]:
             if question.age_group != "KS1":
-                raise ValueError("Question positions 1–5 must use age_group KS1.")
+                logger.error("Question positions 1–5 must use age_group KS1.")
+                return False
         for question in candidate.questions[5:]:
             if question.age_group != "KS2":
-                raise ValueError("Question positions 6–10 must use age_group KS2.")
+                logger.error("Question positions 6–10 must use age_group KS2.")
+                return False
 
         normalised_text = [
             " ".join(question.question_text.lower().split())
             for question in candidate.questions
         ]
         if len(set(normalised_text)) != len(normalised_text):
-            raise ValueError("The response contains duplicate question text.")
+            logger.error("The response contains duplicate question text.")
+            return False
 
         expected_ids = list(range(1, 11))
         if [question.question_id for question in candidate.questions] != expected_ids:
-            raise ValueError("Question IDs must be sequential from 1 to 10.")
+            logger.error("Question IDs must be sequential from 1 to 10.")
+            return False
 
         for previous, current in zip(candidate.questions, candidate.questions[1:]):
             if previous.fixture_id == current.fixture_id:
-                raise ValueError(
-                    "Adjacent questions repeat the same fixture. "
-                    "Generate a more varied set."
+                logger.error(
+                    "Adjacent questions repeat fixture %s.", current.fixture_id
                 )
+                return False
             specialist_topics = {"Fractions & Percentages", "Time", "League Table"}
             if previous.topic in specialist_topics and previous.topic == current.topic:
-                raise ValueError(
-                    f"Adjacent specialist questions repeat the '{current.topic}' topic. "
-                    "Generate a more varied set."
+                logger.error(
+                    "Adjacent specialist questions repeat topic '%s'.", current.topic
                 )
+                return False
+
+        return True
 
 
     generated_questions = None
     last_error = None
     for attempt in range(1, 4):
-        interaction = client.interactions.create(
-            model=MODEL_NAME,
-            system_instruction=system_instruction,
-            input=user_input,
-            response_format={
-                "type": "text",
-                "mime_type": "application/json",
-                "schema": GeneratedQuestions.model_json_schema(),
-            },
-            generation_config={
-                "temperature": 0.3 + (attempt - 1) * 0.02,
-            },
-        )
-
         try:
+            interaction = client.interactions.create(
+                model=model,
+                system_instruction=system_instruction,
+                input=user_input,
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": GeneratedQuestions.model_json_schema(),
+                },
+                generation_config={
+                    "temperature": 0.3 + (attempt - 1) * 0.02,
+                },
+            )
             candidate = GeneratedQuestions.model_validate_json(interaction.output_text)
-            validate_result(candidate)
-            generated_questions = candidate
-            break
+            if validate_result(candidate):
+                generated_questions = candidate
+                break
+            last_error = ValueError("Generated questions failed validation.")
         except Exception as error:
             last_error = error
+            logger.warning(
+                "Question generation attempt %s/3 failed: %s", attempt, error
+            )
 
     if generated_questions is None:
-        raise RuntimeError(
-            "Gemini could not produce a varied 10-question response after 3 attempts."
-        ) from last_error
+        logger.error(
+            "Gemini could not produce a valid 10-question response after 3 attempts. "
+            "Last error: %s",
+            last_error,
+        )
+        return False
 
     result = MatchweekQuestions(
         league=league_id,
         season=season_year,
         matchweek=matchweek,
         generated_at=datetime.now(timezone.utc),
-        model=MODEL_NAME,
+        model=model,
         questions=generated_questions.questions,
     )
 
@@ -253,5 +290,5 @@ def generate_questions(league_id: int , season_year: int, matchweek: int):
     json_output = result.model_dump_json(indent=2)
     output_file.write_text(json_output, encoding="utf-8")
 
-    # print(json_output)
-    print(f"Saved questions to {output_file}")
+    logger.info("Saved questions to %s", output_file)
+    return True
