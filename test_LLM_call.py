@@ -238,12 +238,12 @@ result = MatchweekQuestions(
 )
 
 # 6. Save and print the accepted result
-output_dir = Path(__file__).resolve().parent / "questions"
+output_dir = Path(__file__).resolve().parent / "generated"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 output_file = (
     output_dir
-    / f"league_{league_id}_season_{season_year}_matchweek_{matchweek}_questions.json"
+    / f"questions/league_{league_id}_season_{season_year}_matchweek_{matchweek}_questions.json"
 )
 json_output = result.model_dump_json(indent=2)
 output_file.write_text(json_output, encoding="utf-8")

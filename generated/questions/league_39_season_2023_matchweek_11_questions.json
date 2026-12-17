@@ -1,0 +1,109 @@
+{
+  "league": 39,
+  "season": 2023,
+  "matchweek": 11,
+  "generated_at": "2026-12-17T14:49:45.450085Z",
+  "model": "gemini-3.5-flash-lite",
+  "questions": [
+    {
+      "question_id": 1,
+      "fixture_id": 1035143,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS1",
+      "question_text": "In the match between Newcastle and Arsenal, Newcastle scored 1 goal and Arsenal scored 0 goals. How many goals were scored in total?",
+      "working_out": "1 + 0 = 1 goal",
+      "final_answer": "1 goal"
+    },
+    {
+      "question_id": 2,
+      "fixture_id": 1035144,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS1",
+      "question_text": "Nottingham Forest scored 2 goals and Aston Villa scored 0 goals. What is the difference between their goal totals?",
+      "working_out": "2 - 0 = 2 goals",
+      "final_answer": "2 goals"
+    },
+    {
+      "question_id": 3,
+      "fixture_id": 1035137,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS1",
+      "question_text": "Brentford had 4 shots on goal. If you halve this number, how many shots on goal is that?",
+      "working_out": "Half of 4 is 4 / 2 = 2 shots on goal",
+      "final_answer": "2 shots on goal"
+    },
+    {
+      "question_id": 4,
+      "fixture_id": 1035142,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS1",
+      "question_text": "Manchester City scored 3 goals in the first half and 3 goals in the second half. How many goals did they score altogether?",
+      "working_out": "3 + 3 = 6 goals",
+      "final_answer": "6 goals"
+    },
+    {
+      "question_id": 5,
+      "fixture_id": 1035140,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS1",
+      "question_text": "Fulham received 5 yellow cards during the match. How many yellow cards is that?",
+      "working_out": "5 yellow cards",
+      "final_answer": "5 yellow cards"
+    },
+    {
+      "question_id": 6,
+      "fixture_id": 1035145,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS2",
+      "question_text": "Sheffield Utd had 11 total shots and Wolves had 10 total shots. What is the total number of shots combined between both teams?",
+      "working_out": "11 + 10 = 21 total shots",
+      "final_answer": "21 total shots"
+    },
+    {
+      "question_id": 7,
+      "fixture_id": 1035138,
+      "topic": "Fractions & Percentages",
+      "difficulty": "Core",
+      "age_group": "KS2",
+      "question_text": "Burnley had a total of 17 shots, and 5 of those shots were on target. What fraction of their total shots were on target?",
+      "working_out": "5 shots on target out of 17 total shots equals 5/17",
+      "final_answer": "5/17"
+    },
+    {
+      "question_id": 8,
+      "fixture_id": 1035141,
+      "topic": "Addition & Subtraction",
+      "difficulty": "Core",
+      "age_group": "KS2",
+      "question_text": "In the match against Liverpool, Luton's player Issa Kaboré attempted 17 passes and completed 11 of them. How many passes did he attempt that were not completed?",
+      "working_out": "17 attempted passes - 11 completed passes = 6 uncompleted passes",
+      "final_answer": "6 passes"
+    },
+    {
+      "question_id": 9,
+      "fixture_id": 1035139,
+      "topic": "Time",
+      "difficulty": "Core",
+      "age_group": "KS2",
+      "question_text": "A standard football match has two halves of 45 minutes each. What is the total playing time for both regular halves without added time?",
+      "working_out": "45 + 45 = 90 minutes",
+      "final_answer": "90 minutes"
+    },
+    {
+      "question_id": 10,
+      "fixture_id": 1035146,
+      "topic": "League Table",
+      "difficulty": "Core",
+      "age_group": "KS2",
+      "question_text": "Tottenham scored 1 goal and Chelsea scored 4 goals in their fixture. What was the goal difference for Chelsea in this match?",
+      "working_out": "4 goals scored - 1 goal conceded = 3 goal difference",
+      "final_answer": "3"
+    }
+  ]
+}
