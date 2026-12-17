@@ -8,50 +8,73 @@ logger =getLogger()
 load_dotenv()
 motherduck_token= os.getenv('DBT_ENV_SECRET_MOTHERDUCK_TOKEN')
 
-def upload_to_db(target_dir = "./data", database = 'my_db', schema = 'development'):
-
-    con = duckdb.connect(f'md:?motherduck_token={motherduck_token}')
+def upload_to_db(
+    target_dir: str = "./data", database: str = "my_db", schema: str = "development"
+) -> bool:
     base_path = Path(target_dir)
+    if not base_path.is_dir():
+        logger.error("Upload directory does not exist: %s", base_path)
+        return False
 
-    for folder in base_path.iterdir():
-        raw_table=f'{folder.name}_raw'
-        if folder.is_dir():
-            table_name = f"{database}.{schema}.{folder.name}_raw"
+    con = None
+    all_succeeded = True
+    try:
+        con = duckdb.connect(f'md:?motherduck_token={motherduck_token}')
+
+        for folder in base_path.iterdir():
+            if not folder.is_dir():
+                continue
+
+            files = [file_path for file_path in folder.rglob("*.json") if file_path.is_file()]
+            if not files:
+                continue
+
+            raw_table = f"{folder.name}_raw"
+            table_name = f"{database}.{schema}.{raw_table}"
             table_exists = bool(
                 con.sql(f"""
-                SELECT 1 
-                FROM information_schema.tables 
-                WHERE table_catalog = '{database}' 
-                AND table_schema = '{schema}' 
-                AND table_name = '{raw_table}'
+                    SELECT 1
+                    FROM information_schema.tables
+                    WHERE table_catalog = '{database}'
+                      AND table_schema = '{schema}'
+                      AND table_name = '{raw_table}'
                 """).fetchone()
             )
-            logger.info(f"Table: {table_name}")
-            logger.info(f'Table Exists?: {table_exists}')
+
             if table_exists:
-                logger.info('table exists, uploading files')
-                # Upload data to table
-                for file_path in folder.rglob("*.json"):
-                    if file_path.is_file():
-                        logger.info(f" Working through file: {file_path}")
-                        try:
-                            con.execute(f"""
-                            INSERT INTO {database}.{schema}.{folder.name}_raw
-                            BY NAME
-                            SELECT * FROM '{file_path.as_posix()}'
-                                """)
-                            logger.info(f'{file_path} loaded to {database}.{schema}.{folder.name}_raw')
-                            os.remove(file_path)
-                        except Exception as e:
-                            logger.error(f'Error loading {file_path} to database: {e}')
+                files_to_insert = files
             else:
-                logger.info('table does not yet exist, creating table')
+                first_file = files[0]
                 try:
                     con.execute(f"""
-                    CREATE TABLE IF NOT EXISTS {database}.{schema}.{folder.name}_raw AS
-                    SELECT * FROM '{target_dir}{folder.name}/*.json'
-                    """
-                            )
-                    os.remove(folder)
-                except Exception as e:
-                    logger.error(f'Error creating table: {e}')
+                        CREATE TABLE {table_name} AS
+                        SELECT * FROM '{first_file.as_posix()}'
+                    """)
+                    first_file.unlink()
+                    logger.info("Created table %s from %s", table_name, first_file)
+                except Exception:
+                    logger.exception("Could not create table %s from %s", table_name, first_file)
+                    all_succeeded = False
+                    continue
+                files_to_insert = files[1:]
+
+            for file_path in files_to_insert:
+                try:
+                    con.execute(f"""
+                        INSERT INTO {table_name}
+                        BY NAME
+                        SELECT * FROM '{file_path.as_posix()}'
+                    """)
+                    file_path.unlink()
+                    logger.info("Loaded %s to %s", file_path, table_name)
+                except Exception:
+                    logger.exception("Could not load %s to %s", file_path, table_name)
+                    all_succeeded = False
+
+        return all_succeeded
+    except Exception:
+        logger.exception("Database upload failed for directory %s", base_path)
+        return False
+    finally:
+        if con is not None:
+            con.close()

@@ -13,59 +13,62 @@ load_dotenv()
 FOOTBALL_API_KEY=os.getenv('FOOTBALL_API_KEY')
 season ='2023'
 
-def extract_standings(season:str, max_retry=3):
+def extract_standings(season: str, max_retry: int = 3) -> bool:
+  logger.info("Starting standings extraction")
+  data_dir = "data/standings"
+  try:
+    os.makedirs(data_dir, exist_ok=True)
+  except OSError:
+    logger.exception("Could not create standings data directory %s", data_dir)
+    return False
 
-  logger.info('Starting extraction for new fixtures statistics')
+  headers = {"x-apisports-key": FOOTBALL_API_KEY}
+  filename = f"{data_dir}/test_standings_{season}.json"
 
-  payload={}
-  headers = {
-    'x-apisports-key': FOOTBALL_API_KEY,
-  }
+  for attempt in range(max_retry + 1):
+    try:
+      response = requests.request(
+        "GET",
+        f"{base_url}standings?league=39&season={season}",
+        headers=headers,
+        data={},
+      )
+    except requests.RequestException:
+      if attempt == max_retry:
+        logger.exception("Standings request failed for season %s after retries", season)
+        return False
+      logger.warning("Standings request failed for season %s; retrying", season)
+      time.sleep(6 * (attempt + 1))
+      continue
 
-  data_dir= f'data/standings'
-  os.makedirs(data_dir, exist_ok=True)
+    if response.status_code == 200:
+      try:
+        with open(filename, "w", encoding="utf-8") as json_file:
+          json_file.write(response.text)
+      except OSError:
+        logger.exception("Could not save standings for season %s", season)
+        return False
 
-  if len(new_matches) == 0:
-    logger.info('No new matches have been completed, ending script')
-    return
+      time.sleep(6)
+      return True
 
-  for match in new_matches:
+    if response.status_code == 204:
+      logger.error("Standings API returned no content for season %s", season)
+      return False
 
-    attempt = 0
-    delay = 6 
+    if attempt == max_retry:
+      logger.error(
+        "Standings API returned status %s for season %s after retries",
+        response.status_code,
+        season,
+      )
+      return False
 
-    while attempt <= max_retry:
-      
-        response = requests.request("GET", f'{base_url}/standings?league=39&season={season}', headers=headers, data=payload)
+    logger.warning(
+      "Standings API returned status %s for season %s; retrying",
+      response.status_code,
+      season,
+    )
+    time.sleep(6 * (attempt + 1))
 
-        status=response.status_code
-
-        data = response.text
-
-        filename = f"{data_dir}/test_standings_{str(season)}.json"
-
-        if status == 200:
-                   
-          try:
-            with open(filename, "w") as f:
-                f.write(data)
-                time.sleep(6)
-                break
-
-          except Exception as e:
-            logger.error(f'Error saving standings for season {season}: {e}')
-            break
-
-        elif status == 204:
-           errors=response.errors
-           logger.error(f'Error: season {season} - {errors}')
-           break
-
-        else:
-          if attempt == max_retry:
-             logger.info(f'Response status: {status} - Max retries exceeded - inspect error.')
-             break
-          else:
-            logger.info(f'Response status: {status} - attempt {attempt}, retrying.')
-            attempt += 1
-            time.sleep(delay*attempt)
+  return False
