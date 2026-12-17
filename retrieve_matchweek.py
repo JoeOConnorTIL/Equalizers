@@ -8,7 +8,7 @@ load_dotenv()
 motherduck_token= os.getenv('DBT_ENV_SECRET_MOTHERDUCK_TOKEN')
 database='my_db'
 schema='development'
-data_dir = 'sample_data'
+data_dir = 'matchweek_data'
 
 league_id = 39
 season_year = 2023
