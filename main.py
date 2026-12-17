@@ -11,6 +11,7 @@ from fetch_new_fixtures import extract_new_fixtures
 from fetch_new_statistics import extract_new_statistics
 from fetch_standings import extract_standings
 from upload_to_db import upload_to_db
+from question_pipeline import run_question_generation
 
 # Setting variables
 load_dotenv()
@@ -20,6 +21,7 @@ base_url = "https://v3.football.api-sports.io/"
 endpoint= "fixtures"
 league_id= '39'
 season = '2023'
+matchweek = 11
 status = 'FT'
 database='my_db'
 schema='development'
@@ -67,3 +69,5 @@ extract_standings(season)
 # print(new_statistics)
 
 upload_to_db()
+
+run_question_generation(int(league_id), int(season), matchweek)
