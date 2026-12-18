@@ -60,10 +60,13 @@ models:
         description: URL for the league logo.
 
   - name: int__stadiums
-    description: Distinct stadium dimensions extracted from fixtures.
+    description: One canonical stadium record per stadium ID, using the latest fixture record for its name and location.
     columns:
       - name: stadium_id
         description: Unique stadium identifier.
+        data_tests:
+          - unique
+          - not_null
       - name: stadium_name
         description: Human-readable stadium name.
       - name: stadium_location
@@ -80,10 +83,13 @@ models:
         description: URL for the team logo.
 
   - name: int__players
-    description: Distinct player dimensions extracted from fixture player payloads.
+    description: One canonical player record per player ID, using the most recently updated fixture payload.
     columns:
       - name: player_id
         description: Unique player identifier.
+        data_tests:
+          - unique
+          - not_null
       - name: player_name
         description: Human-readable player name.
       - name: photo_url

@@ -53,8 +53,6 @@ def retrieve_matchweek(
 
     payload_obj = json.loads(rows[0][0])
 
-    print(payload_obj)
-
     output_path = (f"{data_dir}/matchweek_{league_id}_{season_year}_mw{matchweek}.json")
 
     with open(output_path, "w") as f:
