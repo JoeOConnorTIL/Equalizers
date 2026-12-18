@@ -119,7 +119,7 @@ def _generate_questions(
     6. **Shot or pass comparison:** Use one or two team totals for shots or passes. Add or compare them in a one- or two-step calculation.
     7. **Fraction or percentage:** Use shots on target divided by total shots, or possession completing a 100% total. Keep the percentage calculation exact and avoid averaging decimals.
     8. **Player statistic:** Use one player's explicitly listed minutes, passes, tackles, shots, goals, assists, or cards. The question must use no more than two player values.
-    9. **Match time:** Use kickoff time, 45-minute halves, stoppage time, or half-time duration already present in the payload. Do not add half-time or extra-time assumptions not supported by the fixture data.
+    9. **Match time:** Use kickoff time, time associated with match events in the payload, 45-minute halves, stoppage time, or half-time duration already present in the payload. Do not add half-time or extra-time assumptions not supported by the fixture data.
     10. **League or match comparison:** Use a win/draw/loss result, goal difference, points already present, or goal totals. Do not invent starting league points or remaining fixtures.
 
     ### Required Planning and Fact Checks

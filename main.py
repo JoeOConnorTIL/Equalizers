@@ -90,9 +90,9 @@ logger.info('Logger Successfully Initiated')
 # # print('new_statistics')
 # # print(new_statistics)
 
-if not upload_to_db():
-	logger.error('Raw data upload failed; stopping pipeline.')
-	raise SystemExit(1)
+# if not upload_to_db():
+# 	logger.error('Raw data upload failed; stopping pipeline.')
+# 	raise SystemExit(1)
 
 if not run_question_generation(int(league_id), int(season), matchweek):
 	logger.error('Question pipeline failed; stopping pipeline.')
