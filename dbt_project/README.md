@@ -8,6 +8,52 @@ For the wider pipeline, see the [main README](../README.md).
 
 The API data arrives as deeply nested JSON. A single fixture response contains the match details, both teams, goals, events, lineups, team statistics and player statistics all nested inside each other. I did not want the Python scripts or the LLM prompt dealing with that structure directly, so dbt handles the transformation in layers. Each layer has one job, and by the time the data reaches the marts it is in a shape that is easy to query and easy to trust.
 
+## Model flow
+
+```mermaid
+flowchart LR
+    subgraph Sources
+        S1[(fixtures_raw)]
+        S2[(questions_raw)]
+    end
+    subgraph Staging["Staging (views)"]
+        ST1[raw__fixtures]
+        ST2[stg_first_level_unnest__fixtures]
+        ST3[stg_second_level_unnest__fixtures]
+        ST4[stg_unnest__events / lineups / players]
+        ST5[raw__questions]
+        ST6[stg_unnest__questions]
+    end
+    subgraph Intermediate["Intermediate (tables)"]
+        I1[int__fixtures / teams / players]
+        I2[int__leagues / stadiums / managers / events]
+        I3[int__team_statistics]
+        I4[int__player_statistics]
+    end
+    subgraph Marts["Marts (tables)"]
+        M1[mart__match]
+        M2[mart__team_match_stats]
+        M3[mart__player_match_stats]
+        M4[mart__matchweek]
+        M5[mart__questions]
+    end
+    S1 --> ST1 --> ST2 --> ST3
+    ST3 --> ST4
+    ST3 --> I1
+    ST4 --> I2
+    ST4 --> I3
+    ST4 --> I4
+    I1 --> M1
+    I3 --> M2
+    I4 --> M3
+    M1 --> M4
+    M2 --> M4
+    M3 --> M4
+    S2 --> ST5 --> ST6 --> M5
+    M4 -.->|payload sent to LLM| LLM[Question generation]
+    LLM -.->|generated questions uploaded| S2
+```
+
 ## How the models are structured
 
 There are 25 models across three layers.
@@ -16,16 +62,14 @@ There are 25 models across three layers.
 
 Raw tables are declared as dbt sources in `models/staging/sources.yml`, with descriptions of what each table and key column contains:
 
-- `fixtures_raw`: raw fixture API responses, including nested match, team, event, lineup and statistics payloads
-- `standings_raw`: raw league standings responses
-- `statistics_raw`: raw match statistics responses
+- `fixtures_raw`: raw fixture API responses, including nested match, team, event, lineup and statistics payloads. Team and player statistics come from inside this payload, so there is no separate statistics source in use at the moment
 - `questions_raw`: generated question batches uploaded back into the warehouse, including the batch metadata and the nested array of questions
 
 ### Staging
 
 Staging models are materialised as views. Their job is to unnest the nested JSON and get the data into flat, typed columns without changing its meaning. Because the fixture payload is nested several levels deep, this happens in stages:
 
-- `raw__fixtures`, `raw__standings` and `raw__questions` pull the relevant payloads out of the raw source tables
+- `raw__fixtures` and `raw__questions` pull the relevant payloads out of the raw source tables
 - `stg_first_level_unnest__fixtures` and `stg_second_level_unnest__fixtures` work through the nested fixture structure level by level
 - `stg_unnest__events`, `stg_unnest__lineups` and `stg_unnest__players` unnest the event, lineup and player arrays
 - `stg_unnest__questions` unnests the generated questions array so each question becomes its own row

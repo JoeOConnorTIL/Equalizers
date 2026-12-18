@@ -6,7 +6,7 @@ The pipeline pulls football data from an API, models it in MotherDuck using dbt,
 
 ## What this demonstrates
 
-- **Ingestion in Python.** Fixtures, match statistics and standings come from the API-Football API. Loading is incremental, so the pipeline checks which fixtures are already in the warehouse and only fetches completed matches that are missing.
+- **Ingestion in Python.** Fixture data comes from the API-Football API, including the team and player statistics nested in each fixture response. Loading is incremental, so the pipeline checks which fixtures are already in the warehouse and only fetches completed matches that are missing.
 - **Modelling with dbt.** Raw JSON is landed in MotherDuck (DuckDB) and modelled through staging and intermediate layers into marts. The question generator reads from one modelled matchweek payload instead of working directly from raw API responses. There is more detail on this in the [dbt project README](dbt_project/README.md).
 - **LLM generation with proper controls.** Questions are generated with Google Gemini using a strict Pydantic schema, so fields like topic, difficulty and age group can only take allowed values. The prompt only lets the model use numbers that are actually in the matchweek data, and it has to show its working before giving a final answer.
 - **Validation and retries.** No output is loaded just because the model produced it. The output is checked in code for things like the right number of questions, the right age group split, sequential IDs and duplicate questions. If it fails, it retries up to three times, and if it still fails the pipeline stops rather than loading bad data.
@@ -18,7 +18,7 @@ The pipeline pulls football data from an API, models it in MotherDuck using dbt,
 
 ```mermaid
 flowchart LR
-    A[API-Football API<br/>fixtures, statistics, standings] --> B[Python ingestion<br/>incremental, retries, logging]
+    A[API-Football API<br/>fixtures with nested statistics] --> B[Python ingestion<br/>incremental, retries, logging]
     B --> C[(MotherDuck / DuckDB<br/>raw tables)]
     C --> D[dbt models<br/>staging to marts]
     D --> E[mart__matchweek<br/>modelled matchweek payload]
@@ -28,7 +28,7 @@ flowchart LR
     H --> I[(mart__questions<br/>one row per question)]
 ```
 
-1. **Ingest.** `fetch_new_fixtures.py`, `fetch_new_statistics.py` and `fetch_standings.py` pull the data. `game_ids_already_loaded.py` and `matches_completed.py` work out what is new, so re-runs only fetch what they need to.
+1. **Ingest.** `fetch_new_fixtures.py` pulls the fixture data, which includes events, lineups and team and player statistics nested in the response. `game_ids_already_loaded.py` and `matches_completed.py` work out what is new, so re-runs only fetch what they need to.
 2. **Land.** `upload_to_db.py` loads the raw JSON files into MotherDuck. It creates the table on first load and inserts by column name after that.
 3. **Model.** The dbt project transforms the raw data into marts. `mart__matchweek` brings together the fixtures, team stats and player stats for one matchweek into a single payload.
 4. **Generate.** `question_pipeline.py` builds the matchweek mart, `retrieve_matchweek.py` pulls the payload out, and `LLM_call.py` sends it to Gemini with the curriculum rules, validates what comes back, and saves the accepted questions as JSON.
@@ -50,8 +50,8 @@ flowchart LR
 ```
 main.py                     # Central script that runs the pipeline stages in order
 fetch_new_fixtures.py       # Incremental fixture ingestion
-fetch_new_statistics.py     # Incremental match statistics ingestion
-fetch_standings.py          # League standings ingestion
+fetch_new_statistics.py     # Statistics ingestion, not currently used (see next steps)
+fetch_standings.py          # Standings ingestion, not currently used (see next steps)
 matches_completed.py        # Looks up completed fixtures from the API
 game_ids_already_loaded.py  # Checks what is already in the warehouse
 upload_to_db.py             # Loads raw and generated JSON into MotherDuck
@@ -99,6 +99,7 @@ The pipeline runs end to end for a chosen matchweek and I have test run it succe
 
 Next steps are to:
 
+- Add league standings. The API only returns the current state of the table, which has not been useful while building this MVP against the 2023 season. The intention is to call the standings endpoint each time a matchweek is completed, snapshot the table at that point, and include it in the matchweek payload, so league table questions are based on the table as it stood that week. This depends on a decision on paying for API access to the current season.
 - Render a sample output, questions and answer sheet, directly from `mart__questions`.
 - Schedule the weekly run instead of running it manually after the weekend fixtures.
 - Pass league, season and matchweek in as arguments instead of editing `main.py`.
