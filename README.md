@@ -2,17 +2,17 @@
 
 This is the MVP of a pipeline I built to turn Premier League match data into weekly maths questions for primary school children. It was built for a real education product, but I have left the commercial details out of this repo. The point of sharing it is to show the process.
 
-In short, the pipeline pulls football data from an API, models it in MotherDuck using dbt, uses an LLM to generate questions from the modelled data, checks the output in code, and then loads the questions back into the warehouse so there is one row per question in a mart table.
+The pipeline pulls football data from an API, models it in MotherDuck using dbt, uses an LLM to generate questions from the modelled data, checks the output in code, and then loads the questions back into the warehouse so there is one row per question in a mart table.
 
-## What I wanted to demonstrate
+## What this demonstrates
 
 - **Ingestion in Python.** Fixtures, match statistics and standings come from the API-Football API. Loading is incremental, so the pipeline checks which fixtures are already in the warehouse and only fetches completed matches that are missing.
 - **Modelling with dbt.** Raw JSON is landed in MotherDuck (DuckDB) and modelled through staging and intermediate layers into marts. The question generator reads from one modelled matchweek payload instead of working directly from raw API responses. There is more detail on this in the [dbt project README](dbt_project/README.md).
-- **Using an LLM properly.** Questions are generated with Google Gemini using a strict Pydantic schema, so fields like topic, difficulty and age group can only take allowed values. The prompt only lets the model use numbers that are actually in the matchweek data, and it has to show its working before giving a final answer.
-- **Validation and retries.** Nothing gets loaded just because the model produced it. The output is checked in code for things like the right number of questions, the right age group split, sequential IDs and duplicate questions. If it fails, it retries up to three times, and if it still fails the pipeline stops rather than loading bad data.
-- **Lineage.** Each generated file records the league, season, matchweek, when it was generated and which model was used. That means any question in the mart can be traced back to where it came from.
-- **Orchestration and error handling.** Everything runs from one central script, `main.py`, in the order it needs to run in. Each stage logs what it is doing, and if a stage fails the rest do not run. API calls also retry if a request fails or comes back with a bad status code.
-- **Thinking about the end product.** Questions are stored with topic, difficulty, age group, working out and final answer as separate fields, so they are ready to be turned into the weekly output and an answer sheet.
+- **LLM generation with proper controls.** Questions are generated with Google Gemini using a strict Pydantic schema, so fields like topic, difficulty and age group can only take allowed values. The prompt only lets the model use numbers that are actually in the matchweek data, and it has to show its working before giving a final answer.
+- **Validation and retries.** No output is loaded just because the model produced it. The output is checked in code for things like the right number of questions, the right age group split, sequential IDs and duplicate questions. If it fails, it retries up to three times, and if it still fails the pipeline stops rather than loading bad data.
+- **Lineage.** Each generated file records the league, season, matchweek, when it was generated and which model was used. Any question in the mart can therefore be traced back to the matchweek and model version that produced it.
+- **Orchestration and error handling.** Everything runs from one central script, `main.py`, with stages executed in dependency order. Each stage logs what it is doing, and if a stage fails the rest do not run. API calls also retry if a request fails or comes back with a bad status code.
+- **Thinking about the end product.** Questions are stored with topic, difficulty, age group, working out and final answer as separate fields, so they can be rendered directly into the weekly output and answer sheet.
 
 ## How it works
 
@@ -32,7 +32,7 @@ flowchart LR
 2. **Land.** `upload_to_db.py` loads the raw JSON files into MotherDuck. It creates the table on first load and inserts by column name after that.
 3. **Model.** The dbt project transforms the raw data into marts. `mart__matchweek` brings together the fixtures, team stats and player stats for one matchweek into a single payload.
 4. **Generate.** `question_pipeline.py` builds the matchweek mart, `retrieve_matchweek.py` pulls the payload out, and `LLM_call.py` sends it to Gemini with the curriculum rules, validates what comes back, and saves the accepted questions as JSON.
-5. **Load the questions.** The generated questions are uploaded and `mart__questions` is built. That gives a clean table of every question with its topic, difficulty, age group, working out and answer.
+5. **Load the questions.** The generated questions are uploaded and `mart__questions` is built. This gives a clean, queryable table of every question with its topic, difficulty, age group, working out and answer.
 
 ## Tech stack
 
@@ -64,7 +64,7 @@ dbt_project/                # dbt models, staging through to marts
 
 ## Running it
 
-You will need Python 3.11 or later, a MotherDuck account, an API-Football key and a Google Gemini API key.
+Prerequisites are Python 3.11 or later, a MotherDuck account, an API-Football key and a Google Gemini API key.
 
 ```bash
 pip install -r requirements.txt
@@ -84,20 +84,20 @@ Then run:
 python main.py
 ```
 
-The league, season and matchweek are set at the top of `main.py` for now. Logs are written to `ingestion_logs/`.
+League, season and matchweek are currently set at the top of `main.py`. Logs are written to `ingestion_logs/`.
 
-## A few decisions I made
+## Design decisions
 
 - **The LLM does not see raw API data.** It only gets the modelled matchweek payload from dbt. That keeps the prompt smaller, the numbers more trustworthy, and the output reproducible for a given matchweek.
-- **Validation happens in code.** The structure of the questions is enforced by checks in Python, not just by asking the model nicely in the prompt. If the output breaks the rules after three attempts, the run fails.
-- **Fail fast.** Each stage reports back whether it worked, and the main script stops if something has failed. I would rather have no output than output built on half loaded data.
-- **Incremental by default.** Ingestion compares completed matches against what is already loaded, so weekly runs are quick and it is safe to re-run.
+- **Validation happens in code.** The required question structure is enforced by checks in Python, rather than relying on the prompt alone. If the output breaks the rules after three attempts, the run fails.
+- **Fail fast.** Each stage reports whether it succeeded, and the main script stops if a stage has failed. This avoids producing output from partially loaded data.
+- **Incremental by default.** Ingestion compares completed matches against what is already loaded, so weekly runs are efficient and safe to repeat.
 
 ## Status and next steps
 
 The pipeline runs end to end for a chosen matchweek and I have test run it successfully. Ingestion, dbt modelling, question generation with validation, and the questions mart are all in place.
 
-Next I want to:
+Next steps are to:
 
 - Render a sample output, questions and answer sheet, directly from `mart__questions`.
 - Schedule the weekly run instead of running it manually after the weekend fixtures.
