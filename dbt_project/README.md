@@ -133,3 +133,7 @@ The project uses the dbt-duckdb adapter against MotherDuck. Connection details a
 - **Views for staging, tables after that.** Staging is light transformation, so views are fine. Intermediate models and marts are queried repeatedly and joined together, so they are built as tables.
 - **The LLM input is a mart.** Question generation reads from `mart__matchweek` rather than raw data. That keeps the prompt focused on one matchweek of clean data and makes the generation reproducible.
 - **Generated output is modelled too.** Questions come back into the warehouse as a source and go through the same staging and mart process as everything else, with tests and lineage fields, instead of sitting in a folder of JSON files.
+
+## Next steps
+
+- **Incremental models.** Intermediate models and marts are currently rebuilt in full on each run, which is fine at MVP scale. As the database grows past a certain point, with more seasons, leagues and generated questions, I would move the larger models to incremental materialisation so each run only processes new or changed records instead of rebuilding whole tables.
