@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from LLM_call import generate_questions
+from modules.LLM_call import generate_questions
 from retrieve_matchweek import retrieve_matchweek
 
 logger = logging.getLogger(__name__)
