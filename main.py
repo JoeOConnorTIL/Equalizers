@@ -11,7 +11,11 @@ from fetch_new_fixtures import extract_new_fixtures
 from fetch_new_statistics import extract_new_statistics
 from fetch_standings import extract_standings
 from upload_to_db import upload_to_db
-from question_pipeline import run_question_generation
+from question_pipeline import (
+	build_questions_mart,
+	remove_matchweek_payload,
+	run_question_generation,
+)
 
 # Setting variables
 load_dotenv()
@@ -100,4 +104,12 @@ if not run_question_generation(int(league_id), int(season), matchweek):
 
 if not upload_to_db("./generated", 'my_db', 'development'):
 	logger.error('Generated question upload failed; stopping pipeline.')
+	raise SystemExit(1)
+
+if not remove_matchweek_payload(int(league_id), int(season), matchweek):
+	logger.error('Could not remove the matchweek payload file; stopping pipeline.')
+	raise SystemExit(1)
+
+if not build_questions_mart():
+	logger.error('Questions mart dbt build failed; stopping pipeline.')
 	raise SystemExit(1)

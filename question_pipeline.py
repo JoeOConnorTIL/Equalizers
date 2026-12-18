@@ -11,7 +11,7 @@ from retrieve_matchweek import retrieve_matchweek
 logger = logging.getLogger(__name__)
 
 
-def _run_dbt_build() -> bool:
+def _run_dbt_build(selector: str) -> bool:
     project_dir = Path(__file__).resolve().parent / "dbt_project"
     dbt_name = "dbt.exe" if os.name == "nt" else "dbt"
     local_dbt = Path(sys.executable).with_name(dbt_name)
@@ -29,7 +29,7 @@ def _run_dbt_build() -> bool:
         "--profiles-dir",
         str(project_dir),
         "--select",
-        "+mart__matchweek",
+        selector,
     ]
 
     try:
@@ -60,7 +60,7 @@ def _run_dbt_build() -> bool:
 
 
 def run_question_generation(league_id: int, season_year: int, matchweek: int) -> bool:
-    if not _run_dbt_build():
+    if not _run_dbt_build("+mart__matchweek"):
         logger.error("Skipping matchweek retrieval and question generation after dbt failure.")
         return False
 
@@ -86,4 +86,30 @@ def run_question_generation(league_id: int, season_year: int, matchweek: int) ->
         logger.error("Question generation reported failure.")
         return False
 
+    return True
+
+
+def build_questions_mart() -> bool:
+    return _run_dbt_build("+mart__questions")
+
+
+def remove_matchweek_payload(
+    league_id: int,
+    season_year: int,
+    matchweek: int,
+    data_dir: Path | None = None,
+) -> bool:
+    matchweek_data_dir = data_dir or Path(__file__).resolve().parent / "matchweek_data"
+    matchweek_file = (
+        matchweek_data_dir
+        / f"matchweek_{league_id}_{season_year}_mw{matchweek}.json"
+    )
+
+    try:
+        matchweek_file.unlink(missing_ok=True)
+    except OSError:
+        logger.exception("Could not remove matchweek payload file %s", matchweek_file)
+        return False
+
+    logger.info("Removed matchweek payload file %s after question upload.", matchweek_file)
     return True
